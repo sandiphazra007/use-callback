@@ -1,0 +1,90 @@
+// serviceWorkerRegistration.js
+const isLocalhost = Boolean(
+    window.location.hostname === 'localhost' ||
+      window.location.hostname === '[::1]' ||
+      window.location.hostname.match(
+        /^127(?:\.(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)){3}$/
+      )
+  );
+  
+  export function register(config) {
+    if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
+      const publicUrl = new URL(process.env.PUBLIC_URL, window.location.href);
+      if (publicUrl.origin !== window.location.origin) return;
+  
+      window.addEventListener('load', () => {
+        const swUrl = `${process.env.PUBLIC_URL}/service-worker.js`;
+
+        function registerValidSW(swUrl, config) {
+            navigator.serviceWorker
+              .register(swUrl)
+              .then((registration) => {
+                registration.onupdatefound = () => {
+                  const installingWorker = registration.installing;
+                  if (installingWorker == null) {
+                    return;
+                  }
+                  installingWorker.onstatechange = () => {
+                    if (installingWorker.state === 'installed') {
+                      if (navigator.serviceWorker.controller) {
+                        // New content is available, refresh the app or show a notification.
+                        console.log('New content is available and will be used when all tabs for this page are closed.');
+                        if (config && config.onUpdate) {
+                          config.onUpdate(registration);
+                        }
+                      } else {
+                        // Content is cached for offline use.
+                        console.log('Content is cached for offline use.');
+                        if (config && config.onSuccess) {
+                          config.onSuccess(registration);
+                        }
+                      }
+                    }
+                  };
+                };
+              })
+              .catch((error) => {
+                console.error('Error during service worker registration:', error);
+              });
+          }
+
+          function checkValidServiceWorker(swUrl, config) {
+            // Check if the service worker can be found. If it cannot be found, reload the page.
+            fetch(swUrl)
+              .then((response) => {
+                // Ensure that the service worker exists and is valid
+                if (
+                  response.status === 404 ||
+                  response.headers.get('content-type').indexOf('javascript') === -1
+                ) {
+                  // No service worker found. Probably a different app. Reload the page.
+                  navigator.serviceWorker.ready.then((registration) => {
+                    registration.unregister().then(() => {
+                      window.location.reload();
+                    });
+                  });
+                } else {
+                  // Service worker found. Proceed with registration.
+                  registerValidSW(swUrl, config);
+                }
+              })
+              .catch(() => {
+                console.log('No internet connection found. App is running in offline mode.');
+              });
+          }
+          
+  
+        if (isLocalhost) {
+          checkValidServiceWorker(swUrl, config);
+          navigator.serviceWorker.ready.then(() => {
+            console.log('This web app is being served cache-first by a service worker.');
+          });
+        } else {
+          registerValidSW(swUrl, config);
+        }
+      });
+    }
+  }
+  
+  // ...plus registerValidSW and checkValidServiceWorker functions
+  
